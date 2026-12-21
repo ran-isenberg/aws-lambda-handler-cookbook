@@ -1,6 +1,6 @@
 {
     "dependencies": {
-        "aws-cdk": "2.1149.0",
+        "aws-cdk": "2.1151.0",
         "cdk": "^2.1129.0"
     },
     "devDependencies": {
