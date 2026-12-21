@@ -73,7 +73,8 @@ build: deps
 infra-tests: build
 	uv run pytest tests/infrastructure
 
-integration:
+# starts the AWS Emulator first when it is not running (no-op otherwise)
+integration: emulator-start
 	$(EMULATOR_ENV) uv run pytest tests/integration  --cov-config=.coveragerc --cov=service --cov-report xml
 
 e2e:
@@ -81,7 +82,7 @@ e2e:
 
 pr: deps format pre-commit complex lint lint-docs unit infra-tests emulator-start coverage-tests emulator-stop deploy e2e openapi
 
-coverage-tests:
+coverage-tests: emulator-start
 	$(EMULATOR_ENV) uv run pytest tests/unit tests/integration  --cov-config=.coveragerc --cov=service --cov-report xml
 
 deploy: build

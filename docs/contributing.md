@@ -77,8 +77,7 @@ make dev
 # Run tests
 make unit
 make emulator-install  # once: Docker image on macOS/Windows, Debian package on Linux/CI
-make emulator-start    # local AWS Emulator for the integration tests
-make integration       # no AWS account needed
+make integration       # starts the local AWS Emulator if needed, no AWS account needed
 make e2e               # needs a deployed stack (make deploy)
 
 # Run all PR checks

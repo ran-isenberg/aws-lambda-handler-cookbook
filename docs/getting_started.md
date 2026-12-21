@@ -63,18 +63,17 @@ You can run the tests by using the following command: ``make unit``.
 ## **Integration Tests**
 
 !!! info "No AWS account needed"
-    These tests trigger your Lambda handler LOCALLY and talk to a local [AWS Emulator](https://docs.aws.amazon.com/emulator/latest/userguide/){:target="_blank" rel="noopener"}, never to a real AWS account. The test fixtures create the DynamoDB tables in the emulator, and sign the Cognito-shaped access tokens with a per session test key.
+    These tests trigger your Lambda handler LOCALLY and talk to a local [AWS Emulator](https://docs.aws.amazon.com/emulator/latest/userguide/){:target="_blank" rel="noopener"}, never to a real AWS account. The test fixtures create the DynamoDB tables and the Cognito user pool (with its trigger) in the emulator, and sign the test users in to get real access tokens.
 
 These tests allow you to debug in your IDE your AWS Lambda function.
 
 Integration tests can be found under the ``tests/integration`` folder.
 
-Start the emulator once, then run the tests:
+Install the emulator once, then run the tests. ``make integration`` and ``make coverage-tests`` start the emulator when it is not running:
 
 ```bash
 make emulator-install  # macOS/Windows: build the Docker image (Docker must be running); Linux/CI: install the .deb (sudo)
-make emulator-start    # macOS/Windows: runs it in Docker; Linux: runs the installed aws-emulator package
-make integration
+make integration       # starts the emulator if needed: macOS/Windows in Docker, Linux the installed aws-emulator package
 make emulator-stop     # state is in memory only: a restart gives a clean emulator
 ```
 

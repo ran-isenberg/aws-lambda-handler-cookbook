@@ -208,7 +208,7 @@ flowchart TB
 - REST API protected by WAF with four AWS managed rules in production deployment
 - Unit, infrastructure, security, integration and E2E tests.
 - Integration tests run against a local [AWS Emulator](https://docs.aws.amazon.com/emulator/latest/userguide/){:target="_blank" rel="noopener"} with telemetry off, no AWS account needed
-- E2E tests use real Cognito users and real access tokens, created and deleted by the tests
+- Integration and E2E tests use real Cognito users and real access tokens, created and deleted by the tests
 - Automatically generated OpenAPI endpoint: /swagger with Pydantic schemas for both requests and responses
 - Automated protection against API breaking changes
 

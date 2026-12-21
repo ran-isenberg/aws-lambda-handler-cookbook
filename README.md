@@ -62,7 +62,7 @@ Make sure you have [uv](https://docs.astral.sh/uv/) installed.
 
 You can also run 'make pr' to run all checks, file formatters, unit and infrastructure tests, integration tests against a local [AWS Emulator](https://docs.aws.amazon.com/emulator/latest/userguide/), then deploy to AWS and run the E2E tests.
 
-The integration tests need no AWS account: start the emulator with `make emulator-start` (run `make emulator-install` once: on macOS/Windows it builds a Docker image, on Linux and CI it installs the Debian package), then run `make integration`.
+The integration tests need no AWS account: run `make emulator-install` once (on macOS/Windows it builds a Docker image, on Linux and CI it installs the Debian package), then run `make integration`, which starts the emulator when it is not running.
 
 ## **The Problem**
 
@@ -181,8 +181,8 @@ The API is protected with **Amazon Cognito** and the Powertools for AWS Lambda [
 * Orders belong to the user that created them (the access token `sub` claim). Users only get, delete and list their own orders, an order of another user returns `404`, for managers too. The orders table is keyed by `owner_id` and `id`, so listing is a `Query` of the caller's orders.
 * A Cognito **pre token generation** trigger (event version 2) adds the `aud` claim, and the `orders/manage` scope for members of `orders-managers`, to access tokens issued by the Cognito API, which the `JWTVerifier.cognito()` profile requires. Read about why in the [Authentication documentation](https://ran-isenberg.github.io/aws-lambda-handler-cookbook/best_practices/authentication/).
 * The LIST function runs in the Lambda Managed Instances VPC without internet access, and the Cognito VPC endpoint does not serve the user pool public keys (JWKS). A deploy time custom resource fetches the JWKS and passes it to the LIST function in the `COGNITO_JWKS` environment variable, which the verifier uses instead of downloading it.
-* The e2e tests create real users, sign them in to get **real access tokens** and delete the users when the test session ends. The identity that runs them needs these permissions on the user pool: `cognito-idp:AdminCreateUser`, `AdminSetUserPassword`, `AdminAddUserToGroup`, `AdminInitiateAuth` and `AdminDeleteUser`.
-* The integration tests run against a local AWS Emulator, whose Cognito tokens can't be verified yet. They sign Cognito-shaped access tokens with a per session test key, published to the handlers in `COGNITO_JWKS`, and shape them with the real pre token generation trigger.
+* The integration and e2e tests create real users, sign them in to get **real access tokens** and delete the users when the test session ends. The identity that runs the e2e tests needs these permissions on the user pool: `cognito-idp:AdminCreateUser`, `AdminSetUserPassword`, `AdminAddUserToGroup`, `AdminInitiateAuth` and `AdminDeleteUser`.
+* The integration tests run against a local AWS Emulator: they create the user pool, with the real pre token generation trigger, in the emulator and pass its JWKS to the handlers in `COGNITO_JWKS`.
 
 #### **LIST orders via AWS Lambda Managed Instances**
 
@@ -271,7 +271,7 @@ flowchart TB
 * Amazon Cognito authentication, verified in the Lambdas by the Powertools JWT verifier: any signed in user can create, get and list orders, deleting requires the `orders/manage` scope
 * Per-user order ownership: users only get, delete and list their own orders (the access token `sub` claim is the owner)
 * Integration tests run against a local [AWS Emulator](https://docs.aws.amazon.com/emulator/latest/userguide/) with telemetry off, no AWS account needed
-* End to end tests use real Cognito users and real access tokens, created and deleted by the tests
+* Integration and end to end tests use real Cognito users and real access tokens, created and deleted by the tests
 * CloudWatch dashboards - High level and low level including CloudWatch alarms
 * Unit, infrastructure, security, integration and end to end tests.
 * Automatically generated OpenAPI endpoint: /swagger with Pydantic schemas for both requests and responses
