@@ -15,8 +15,8 @@ ad hoc when a target exists — targets encode the right flags, env, and orderin
 | `make pre-commit` | Run pre-commit hooks. |
 | `make unit` | Unit tests — fast, no AWS. |
 | `make infra-tests` | CDK synth assertions (`tests/infrastructure/`). |
-| `make integration` | Integration tests against the local AWS Emulator (no AWS access). |
-| `make coverage-tests` | Unit + integration with coverage (AWS Emulator, no AWS access). |
+| `make integration` | Integration tests against the local AWS Emulator (no AWS access); starts it first if needed. |
+| `make coverage-tests` | Unit + integration with coverage (AWS Emulator, no AWS access); starts it first if needed. |
 | `make emulator-install` | Install the AWS Emulator: Docker image on macOS/Windows, latest `.deb` via `sudo apt-get` on Linux (CI uses this). |
 | `make emulator-start` / `make emulator-stop` | Start (Docker on macOS, package on Linux; no-op if up) / stop the emulator. |
 | `make emulator-check` | Fail unless the emulator is healthy and reports telemetry disabled. |

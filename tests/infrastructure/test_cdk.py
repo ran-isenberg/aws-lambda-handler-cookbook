@@ -109,3 +109,23 @@ def test_orders_are_partitioned_by_owner():
     actions = str([role['Properties']['Policies'] for role in policies.values()])
     assert 'dynamodb:Query' in actions
     assert 'dynamodb:Scan' not in actions
+
+
+def test_lambda_permissions_of_a_function_change_one_at_a_time():
+    app = App()
+
+    service_stack = ServiceStack(app, 'service-test', is_production_env=True)
+    template = Template.from_stack(service_stack)
+
+    # Lambda refuses concurrent changes of one function's resource policy (409), which can fail a deploy or a destroy,
+    # so the API Gateway permissions of each function form one DependsOn chain and CloudFormation changes them in order
+    permissions = template.find_resources('AWS::Lambda::Permission', {'Properties': {'Principal': 'apigateway.amazonaws.com'}})
+    by_function: dict[str, set[str]] = {}
+    for logical_id, permission in permissions.items():
+        by_function.setdefault(str(permission['Properties']['FunctionName']), set()).add(logical_id)
+
+    assert max(len(group) for group in by_function.values()) == 8  # the create order function also serves the three swagger routes
+    for group in by_function.values():
+        depends_on = {logical_id: set(permissions[logical_id].get('DependsOn', [])) & group for logical_id in group}
+        assert sorted(len(deps) for deps in depends_on.values()) == [0] + [1] * (len(group) - 1)  # one head, then one link each
+        assert len({next(iter(deps)) for deps in depends_on.values() if deps}) == len(group) - 1  # no two depend on the same one

@@ -26,9 +26,11 @@ Four suites, each with a distinct scope and cost. Put a test at the lowest layer
   They run against a local **AWS Emulator** (`make emulator-start` first), never real AWS: the Makefile
   sets the emulator env and strips real credentials, and `tests/integration/conftest.py` exits unless
   `AWS_ENDPOINT_URL` is `127.0.0.1`. Resources come from fixtures (`emulator_resources` creates the
-  DynamoDB tables, unique names per session), not stack outputs. Access tokens are minted locally
-  (`tests/integration/tokens.py`, verified via `COGNITO_JWKS`) because the emulator's Cognito JWKS
-  and triggers don't work yet. AppConfig stays mocked (the emulator returns 501).
+  DynamoDB tables, unique names per session), not stack outputs. Access tokens are real: the
+  `cognito_pool` fixture creates the user pool with the real pre token generation trigger (a Lambda in
+  the emulator), the shared user fixtures sign in with the admin API, and the pool JWKS (read from the
+  emulator endpoint) reaches the handlers via `COGNITO_JWKS`. AppConfig is mocked per test, so each
+  test sets its own flag values or fetch failure.
 - **Infrastructure** (`tests/infrastructure/test_cdk.py`): synth the stack and assert with
   `aws_cdk.assertions.Template` — resource counts and key properties (e.g. exactly one RestApi,
   two DynamoDB global tables). Add/adjust these whenever you change `cdk/`.

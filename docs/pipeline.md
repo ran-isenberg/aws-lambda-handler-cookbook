@@ -35,7 +35,7 @@ All steps can be run locally using the makefile. See details below:
 - Python complexity checks: radon and xenon  - run `make complex` in the IDE
 - Unit tests. Run `make unit` to run unit tests in the IDE
 - Infrastructure test. Run `make infra-tests` to run the CDK infrastructure tests in the IDE
-- Integration tests - run `make emulator-start`, then `make integration` in the IDE. They run against a local AWS Emulator, no AWS account needed. Stop it with `make emulator-stop`.
+- Integration tests - run `make integration` (it starts the emulator when it is not running), or `make emulator-start` and then run them in the IDE. They run against a local AWS Emulator, no AWS account needed. Stop it with `make emulator-stop`.
 - Code coverage tests (unit + integration, against the AWS Emulator) - run `make coverage-tests` in the IDE, reported to [codecov.io](https://about.codecov.io/)
 - Deploy CDK - run `make deploy` in the IDE, will also run security tests based on cdk_nag
 - E2E tests  - run `make e2e` in the IDE, against the deployed stack

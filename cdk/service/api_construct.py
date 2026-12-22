@@ -1,6 +1,9 @@
+import json
+from collections import defaultdict
+from itertools import pairwise
 from typing import cast
 
-from aws_cdk import CfnOutput, Duration, RemovalPolicy, Size, aws_apigateway
+from aws_cdk import CfnOutput, Duration, RemovalPolicy, Size, Stack, aws_apigateway
 from aws_cdk import aws_dynamodb as dynamodb
 from aws_cdk import aws_iam as iam
 from aws_cdk import aws_lambda as _lambda
@@ -79,6 +82,27 @@ class ApiConstruct(Construct):
         if is_production_env:
             # add WAF
             self.waf = WafToApiGatewayConstruct(self, f'{id_}waf', self.rest_api)
+
+        # last, after every API Gateway method (and its Lambda permissions) is defined
+        self._serialize_lambda_permissions()
+
+    def _serialize_lambda_permissions(self) -> None:
+        """Make CloudFormation create and delete the Lambda permissions of each function one at a time.
+
+        Every LambdaIntegration adds two AWS::Lambda::Permission resources (the stage and the console test invoke),
+        so the create order function, which also serves the swagger routes, has eight. CloudFormation changes them
+        in parallel, and Lambda can refuse a concurrent change of the same resource policy with a 409
+        'The function could not be updated due to a concurrent update operation', which fails the deploy or
+        leaves the stack in DELETE_FAILED. A DependsOn chain per function orders the changes.
+        """
+        permissions_by_function: dict[str, list[_lambda.CfnPermission]] = defaultdict(list)
+        for node in self.node.find_all():
+            if isinstance(node, _lambda.CfnPermission):
+                function_key = json.dumps(Stack.of(self).resolve(node.function_name), sort_keys=True)
+                permissions_by_function[function_key].append(node)
+        for permissions in permissions_by_function.values():
+            for previous, current in pairwise(permissions):
+                current.add_dependency(previous)
 
     def _build_swagger_endpoints(self, rest_api: aws_apigateway.RestApi, dest_func: _lambda.Function) -> None:
         # GET /swagger
